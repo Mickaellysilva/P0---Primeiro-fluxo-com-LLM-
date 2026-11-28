@@ -1,45 +1,52 @@
-# P0 - Primeiro Fluxo com LLM
-
-Aplicação em linha de comando (CLI) desenvolvida em Python para interpretar ideias informais de conteúdo e gerar roteiros estruturados para vídeos curtos (Reels/TikTok) utilizando um Modelo de Linguagem Grande (LLM).
-
----
-
-## 1. Definição do Problema
-
-Uma pessoa que realiza **gestão de redes sociais e criação de conteúdo para negócios locais** precisa transformar **ideias brutas e anotações informais de clientes (mensagens curtas ou tópicos soltos)** em **um roteiro estruturado para vídeos curtos contendo Gancho, Desenvolvimento e Chamada para Ação (CTA)**, porque atualmente enfrenta **dificuldade e perda de tempo para organizar solicitações vagas em uma estrutura persuasiva pronta para gravação**.
-
-### Público-Alvo
-Social media managers freelancers, criadores de conteúdo e pequenos empreendedores que produzem vídeos curtos para divulgação local.
-
-### Especificação de Entrada e Saída
-* **Entrada:** Texto livre em linguagem natural contendo o tema, produto, serviço ou promoção desejada.
-* **Saída:** Texto estruturado em três blocos objetivos: Gancho (primeiros 3 segundos), Desenvolvimento e Chamada para Ação (CTA).
-
-### Por que o uso de um LLM é justificável?
-A entrada é fornecida em linguagem natural desestruturada, com ampla variação de contexto, vocabulário e objetivo comercial. Regras fixas, templates estáticos ou expressões regulares não conseguem interpretar a intenção comercial de frases informais nem adaptar a abordagem criativa ao nicho de cada cliente.
-
----
-
-## 2. Arquitetura e Decisões Técnicas
-
-O projeto foi estruturado para manter responsabilidades isoladas, facilitando a manutenção, os testes automatizados e a segurança de credenciais:
-
-```text
-P0-Primeiro-fluxo-LLM/
+P0 - Primeiro Fluxo com LLMAplicação em linha de comando (CLI) desenvolvida em Python para interpretar ideias informais de conteúdo e gerar roteiros estruturados para vídeos curtos (Reels, TikTok e YouTube Shorts) utilizando a API oficial do Google Gemini (google-genai).1. Contexto, Problema e ObjetivosO ProblemaProfissionais que atuam com gestão de redes sociais e criação de conteúdo para negócios locais frequentemente recebem solicitações vagas, áudios transcritos ou anotações informais de clientes (ex.: "promoção de terça, corte e barba 50 reais, poucas vagas"). Transformar essas ideias brutas em um roteiro persuasivo e pronto para gravação exige tempo e estruturação criativa repetitiva.A SoluçãoEsta ferramenta atua como um assistente de roteirização via terminal: recebe o texto livre em linguagem natural, aplica engenharia de prompt com instruções de sistema especializadas em copywriting para vídeos curtos e devolve um roteiro validado e dividido em três blocos essenciais:Gancho (0 a 3 segundos): Frase de impacto inicial para reter a atenção e evitar que o espectador pule o vídeo.Desenvolvimento: Apresentação clara da oferta, benefício ou história do negócio local.Chamada para Ação (CTA): Direcionamento objetivo para conversão (agendamento, visita, mensagem ou clique no link).Por que o uso de um LLM é justificável?A entrada do usuário é não estruturada, variando amplamente em tom, vocabulário, segmento comercial (alimentação, estética, varejo, serviços) e objetivo. Algoritmos determinísticos, regras fixas (if/else) ou expressões regulares (regex) são incapazes de extrair a intenção comercial de frases informais e adaptá-las criativamente ao contexto de cada negócio.Objetivos Técnicos da Entrega (p0-avancado)Desacoplamento de Configuração: Permitir ajustes de modelo, criatividade (temperature), tamanho de resposta (max_tokens), tempo limite (timeout) e comportamento base (system_instruction) via variáveis de ambiente, sem editar o código-fonte.Resiliência e Tratamento de Erros: Interceptar falhas de rede, credenciais inválidas, indisponibilidade da API e respostas vazias, convertendo exceções técnicas em mensagens compreensíveis ao usuário.Observabilidade Segura: Registrar o fluxo de execução em logs estruturados garantindo que chaves de API, tokens ou dados sensíveis nunca sejam gravados ou exibidos.Testabilidade e Reprodutibilidade: Garantir cobertura de testes unitários offline (com mocks) e testes de integração, além de permitir a instalação limpa em qualquer máquina.2. Arquitetura e Fluxo de ExecuçãoO sistema foi desenhado seguindo o princípio da responsabilidade única (SRP), separando interface, configuração, comunicação externa, validação e logs:P0-Primeiro-fluxo-LLM/
 ├── src/
 │   ├── __init__.py
-│   ├── config.py        # Carregamento e validação de variáveis de ambiente e parâmetros
-│   ├── cli.py           # Captura e validação da entrada textual e exibição da saída
-│   ├── prompt.py        # Preparação da instrução de sistema e montagem da solicitação
-│   ├── llm_service.py   # Comunicação com a API do LLM, timeout e tratamento de falhas
-│   ├── parser.py        # Validação e limpeza da resposta retornada pelo modelo
-│   ├── exceptions.py    # Exceções customizadas para mensagens de erro compreensíveis
-│   ├── logger.py        # Registro técnico de execução sem exposição de dados sensíveis
-│   └── main.py          # Orquestração do fluxo principal da aplicação
+│   ├── main.py             # Ponto de entrada e orquestração do pipeline de execução
+│   ├── config.py           # Carregamento, tipagem (dataclass) e validação do .env
+│   ├── cli.py              # Interface de terminal: captura e sanitização da entrada
+│   ├── prompt.py           # Montagem do prompt e injeção das regras de estruturação
+│   ├── llm_service.py      # Cliente da API Google GenAI, controle de timeout e exceções
+│   ├── parser.py           # Validação e limpeza da resposta bruta retornada pelo LLM
+│   ├── exceptions.py       # Hierarquia de exceções customizadas da aplicação
+│   └── logger.py           # Configuração de logs seguros (sem vazamento de credenciais)
 ├── tests/
-│   ├── test_unit.py     # Testes simulados (mocks) de validação, configuração e falhas
-│   └── test_integration.py # Teste real com o provedor configurado
-├── .env.example         # Modelo de variáveis de ambiente sem credenciais reais
-├── .gitignore           # Exclusão de ambiente virtual, logs e arquivo .env
-├── requirements.txt     # Dependências com versões fixadas
-└── README.md            # Documentação do projeto
+│   ├── test_unit.py        # Suíte de testes unitários offline utilizando mocks
+│   └── test_integration.py # Teste de ponta a ponta com chamada real à API do Gemini
+├── .env.example            # Template documentado de variáveis de ambiente
+├── .gitignore              # Regras para ignorar .env, ambientes virtuais e caches
+├── requirements.txt        # Dependências do projeto com versões fixadas
+└── README.md               # Documentação técnica e guia de uso
+Fluxo Interno de Dados (Pipeline)Inicialização (main.py & config.py): A aplicação carrega as variáveis do arquivo .env, valida tipos e limites numéricos e instancia um objeto imutável AppConfig.Captura de Entrada (cli.py): O usuário digita a ideia do vídeo no terminal. O módulo valida se a string não está vazia ou composta apenas por espaços (InputValidationError).Preparação do Prompt (prompt.py): A ideia validada é combinada com as instruções estruturais que orientam o modelo a responder estritamente no formato de roteiro curto.Comunicação com o LLM (llm_service.py): O cliente google.genai.Client envia a requisição aplicando os parâmetros definidos em AppConfig (model, temperature, max_tokens, timeout e system_instruction). Erros de autenticação (401/403), servidor (500/503) ou tempo esgotado (TimeoutError) são capturados e convertidos em LLMCommunicationError.Parsing e Validação (parser.py): A resposta textual retornada pela API passa por limpeza de espaços excedentes e verificação de integridade (ResponseParsingError caso venha vazia).Exibição e Log (cli.py & logger.py): O roteiro final formatado é exibido no terminal e o status da operação é registrado no log técnico sem expor a chave de API ou dados sensíveis.3. Requisitos de Ambiente e BibliotecasRequisitos do SistemaPython: Versão 3.10 ou superior (desenvolvido e validado em Python 3.11+).Git: Para clonagem e controle de versão.Acesso à API: Uma chave de API ativa do Google AI Studio (Gemini).Principais Bibliotecas (requirements.txt)google-genai: SDK oficial do Google para interação com os modelos da família Gemini.python-dotenv: Leitura de variáveis de configuração a partir do arquivo local .env.pytest: Framework utilizado para executar tanto os testes unitários simulados quanto os testes de integração.4. Instalação e Configuração Passo a Passo1. Clonar o repositóriogit clone <URL_DO_REPOSITORIO>
+cd P0-Primeiro-fluxo-LLM
+2. Criar e ativar o ambiente virtual (venv)Isolar as dependências evita conflitos com outros projetos Python na sua máquina.Linux / macOS:python3 -m venv venv
+source venv/bin/activate
+Windows (PowerShell):python -m venv venv
+.\venv\Scripts\Activate.ps1
+3. Instalar as dependênciasCom o ambiente virtual ativo, instale os pacotes necessários:pip install -r requirements.txt
+4. Configurar as variáveis de ambienteCopie o arquivo de modelo .env.example para criar o seu arquivo de configuração local .env:Linux / macOS:cp .env.example .env
+Windows (PowerShell):Copy-Item .env.example .env
+Edite o arquivo .env e preencha conforme a tabela de referência abaixo:VariávelObrigatóriaValor PadrãoDescrição e Regras de ValidaçãoLLM_API_KEYSim—Sua chave secreta da API do Google Gemini. Não pode estar vazia nem manter o texto placeholder.LLM_MODELNãogemini-3.5-flash-liteIdentificador do modelo Gemini a ser utilizado na geração.LLM_TEMPERATURENão0.7Controla a criatividade do texto (0.0 = mais determinístico/direto; 2.0 = mais criativo/variado).LLM_MAX_TOKENSNão500Limite máximo de tokens da resposta gerada (deve ser um inteiro maior que 0).LLM_TIMEOUTNão15Tempo máximo em segundos para aguardar a resposta da API (inteiro maior que 0).LLM_SYSTEM_INSTRUCTIONNão(Prompt interno)Permite sobrescrever a instrução de comportamento base do roteirista sem alterar o código.Exemplo de arquivo .env preenchido:LLM_API_KEY=AIzaSySuaChaveRealAqui123456
+LLM_MODEL=gemini-3.5-flash-lite
+LLM_TEMPERATURE=0.7
+LLM_MAX_TOKENS=500
+LLM_TIMEOUT=15
+Nota de Segurança: O arquivo .env está protegido pelo .gitignore e jamais deve ser commitado. O módulo src/logger.py foi projetado para registrar apenas eventos operacionais (início, sucesso, tipo de erro), omitindo completamente o valor de LLM_API_KEY e conteúdos sensíveis.5. Como Executar a AplicaçãoCertifique-se de que o ambiente virtual está ativado e execute o módulo principal a partir da raiz do projeto:python -m src.main
+Exemplo Completo de Execução1. Solicitação no terminal:Digite a ideia para o vídeo:
+> Promoção de terça na barbearia, corte + barba por 50 reais, vagas limitadas
+2. Processamento e Saída Estruturada:========================================
+ROTEIRO ESTRUTURADO
+========================================
+
+[GANCHO - 0 a 3s]
+Cansado de pagar caro para dar aquele trato no visual no meio da semana?
+
+[DESENVOLVIMENTO]
+Nesta terça-feira, a nossa barbearia liberou uma condição especial: corte de cabelo + barba completa por apenas R$ 50. É a oportunidade perfeita para alinhar o estilo sem pesar no bolso, mas atenção: são poucas vagas disponíveis para garantir o atendimento padrão que você já conhece.
+
+[CHAMADA PARA AÇÃO - CTA]
+Clique no link da bio agora mesmo e garanta o seu horário antes que a agenda feche!
+========================================
+6. Tratamento de Erros e ExceçõesA aplicação possui exceções customizadas em src/exceptions.py para orientar o usuário em caso de problemas sem exibir stack traces confusos:ConfigurationError: Disparada quando LLM_API_KEY está ausente, usa o texto padrão de exemplo, ou quando LLM_TEMPERATURE, LLM_MAX_TOKENS ou LLM_TIMEOUT possuem valores não numéricos ou fora dos limites permitidos.InputValidationError: Disparada quando o usuário pressiona Enter sem digitar nenhuma ideia válida no terminal.LLMCommunicationError: Disparada quando a API recusa a chave (401/403), sofre instabilidade (500/503) ou excede o tempo configurado em LLM_TIMEOUT.ResponseParsingError: Disparada caso o modelo retorne uma resposta vazia ou inválida.7. Estratégia de Testes AutomatizadosO projeto conta com duas camadas de testes na pasta tests/:Testes Unitários (tests/test_unit.py)Validam toda a lógica local sem realizar chamadas reais à internet e sem consumir cota da API, utilizando unittest.mock e monkeypatch:Rejeição de entradas vazias na CLI;Falhas de configuração por chave ausente ou parâmetros numéricos inválidos;Montagem correta do prompt com a ideia do cliente;Validação e limpeza de respostas no parser;Simulação de erro de autenticação (ClientError), indisponibilidade de servidor (ServerError), TimeoutError e resposta de sucesso do SDK google-genai.Comando para rodar os testes unitários:pytest tests/test_unit.py -v
+Teste de Integração (tests/test_integration.py)Realiza uma chamada real ao provedor configurado no .env para validar a comunicação de ponta a ponta. Caso nenhuma chave real esteja configurada, o teste é automaticamente ignorado (skip) para não quebrar execuções automatizadas.Comando para rodar o teste de integração:pytest tests/test_integration.py -v -s
+Executar toda a suíte de testes:pytest -v
+8. Registro de Validação em Ambiente Limpo (p0-avancado)Para garantir o cumprimento dos critérios de reprodutibilidade da entrega avançada:Foi criado um ambiente virtual completamente novo e isolado (python -m venv venv_validacao).As dependências foram instaladas exclusivamente a partir do arquivo requirements.txt.O arquivo .env foi configurado seguindo estritamente as instruções da Seção 4 deste documento.A suíte de testes unitários (pytest tests/test_unit.py) e a execução principal (python -m src.main) foram rodadas com sucesso, confirmando que não há dependências ocultas ou caminhos fixos dependentes da máquina de desenvolvimento.

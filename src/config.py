@@ -4,6 +4,13 @@ from dotenv import load_dotenv
 from src.exceptions import ConfigurationError
 
 
+DEFAULT_SYSTEM_INSTRUCTION = (
+    "Você é um especialista em roteiros curtos para redes sociais (Reels/TikTok) "
+    "focado em negócios locais. Transforme ideias informais em roteiros persuasivos "
+    "estruturados estritamente em: Gancho, Desenvolvimento e Chamada para Ação (CTA)."
+)
+
+
 @dataclass(frozen=True)
 class AppConfig:
     api_key: str
@@ -11,6 +18,7 @@ class AppConfig:
     temperature: float
     max_tokens: int
     timeout: int
+    system_instruction: str
 
 
 def load_config() -> AppConfig:
@@ -22,10 +30,18 @@ def load_config() -> AppConfig:
             "Credencial ausente: configure a variavel LLM_API_KEY no arquivo .env."
         )
 
-    model = os.getenv("LLM_MODEL", "gemini-3.5-flash-lite").strip()
+    model = os.getenv("LLM_MODEL", "gemini-2.5-flash").strip()
     if not model:
         raise ConfigurationError(
             "Configuracao invalida: a variavel LLM_MODEL nao pode estar vazia."
+        )
+
+    system_instruction = os.getenv(
+        "LLM_SYSTEM_INSTRUCTION", DEFAULT_SYSTEM_INSTRUCTION
+    ).strip()
+    if not system_instruction:
+        raise ConfigurationError(
+            "Configuracao invalida: LLM_SYSTEM_INSTRUCTION nao pode estar vazia."
         )
 
     try:
@@ -48,4 +64,5 @@ def load_config() -> AppConfig:
         temperature=temperature,
         max_tokens=max_tokens,
         timeout=timeout,
+        system_instruction=system_instruction,
     )
