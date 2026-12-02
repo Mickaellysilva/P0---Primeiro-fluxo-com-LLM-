@@ -1,0 +1,4 @@
+[33m09a21dc[m[33m ([m[1;36mHEAD[m[33m -> [m[1;32mmain[m[33m)[m docs: adiciona documentação do projeto
+ README.md             | 213 [32m+++++++++++++++++++++++++++++++++++++++++++[m[31m-------[m
+ RELATORIO_EXECUCAO.MD |  68 [32m++++++++++++++++[m
+ 2 files changed, 254 insertions(+), 27 deletions(-)
