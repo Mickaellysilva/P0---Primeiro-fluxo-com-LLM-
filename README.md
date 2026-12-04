@@ -218,4 +218,4 @@ pytest
 
 **Assistir ao vídeo de demonstração da entrega:**
 
-[https://youtu.be/hNvxK2xtpx0]
+https://youtu.be/hNvxK2xtpx0
